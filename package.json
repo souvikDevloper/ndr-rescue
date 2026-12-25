@@ -1,0 +1,19 @@
+{
+  "name": "ndr-rescue",
+  "version": "1.0.0",
+  "description": "AI agent that rescues failed deliveries over a WhatsApp-style chat and writes the outcome back to the TMS",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "eval": "node --env-file-if-exists=.env eval/run.js",
+    "eval:live": "node --env-file-if-exists=.env eval/live.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.900.0",
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/lib-dynamodb": "^3.900.0"
+  }
+}
