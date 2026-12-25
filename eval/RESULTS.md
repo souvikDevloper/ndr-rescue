@@ -61,7 +61,7 @@ One model call takes 1.0 second (median) and 1.5 seconds (95th percentile).
 
 ## Live check
 
-`eval/live.js` creates NDRs in the real TMS sandbox, plays 18 conversations through the two test hooks of the deployed app, and reads the shipment back from the TMS: **18/18**, median reply 1.0 second, slowest 1.6 seconds.
+`eval/live.js` creates NDRs in the real TMS sandbox, plays 18 conversations through the two test hooks of the deployed app, and reads the shipment back from the TMS: **18/18**, median reply 0.9 seconds, slowest 1.9 seconds.
 
 ## Run it
 
