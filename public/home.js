@@ -18,13 +18,20 @@ $('start').addEventListener('submit', async (event) => {
   $('start-error').hidden = true;
   button.disabled = true;
   button.textContent = 'Creating the NDR…';
+  const slow = setTimeout(() => {
+    $('start-error').textContent = 'The TMS allows 30 calls a minute and they are used up. Your chat starts within a minute.';
+    $('start-error').hidden = false;
+  }, 5000);
   try {
     const { id } = await api('/api/demo/ndr', form);
+    $('start-error').hidden = true;
     show(id, form);
   } catch (error) {
+    clearTimeout(slow);
     $('start-error').textContent = error.message;
     $('start-error').hidden = false;
   } finally {
+    clearTimeout(slow);
     button.disabled = false;
     button.textContent = 'Start the conversation';
   }

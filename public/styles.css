@@ -173,6 +173,7 @@ dialog::backdrop { background: rgb(18 24 31 / .5); }
   .work { grid-template-columns: minmax(0, 1fr); }
   .rows { overflow: visible; }
   .work.open .queue { display: none; }
+  .ops:has(.work.open) .tiles { display: none; }
   .work:not(.open) .case-pane { display: none; }
   .back { display: inline-flex; }
   .bar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; }

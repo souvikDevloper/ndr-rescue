@@ -88,6 +88,7 @@ An empty `messages` list means the agent chose to stay silent, for example after
 - "Rescued" means the TMS holds a confirmed change. The sandbox cannot tell us whether the parcel was then delivered, so RTO rate and re-attempt success are not measured.
 - Masking covers names we know, phones, emails, order numbers and anything that looks like an address. A third person's name in an ordinary sentence ("give it to Ramesh") can reach the model.
 - One TMS key carries about 6 to 9 conversations a minute, because the TMS allows 30 calls a minute. A large backlog cannot be contacted in 30 minutes.
+- Demo visitors share one TMS key. If many people use it in the same minute, a chat can take up to a minute to start.
 - The worker sends no first messages or reminders between 21:00 and 08:00 IST.
 - The Hindi and Tamil templates have not been checked by a native speaker.
 
