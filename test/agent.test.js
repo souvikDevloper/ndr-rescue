@@ -143,6 +143,15 @@ test('"stop wasting my time" is anger, not an opt-out', async () => {
   assert.equal(await chat.say('idiots'), '', 'no argument');
 });
 
+test('a day in an off-topic question is not a delivery request', async () => {
+  const askModel = async () => ({ reading: { language: 'en', intents: ['off_topic'], day: 'today', slot: 'none', line1: '', landmark: '', return_reason: 'none', answer: '' }, tokensIn: 1, tokensOut: 1, inr: 0, ms: 1 });
+  for (const w of [world({ askModel }), world()]) {
+    const chat = await w.open();
+    assert.match(await chat.say('Who won the match today?'), /only help with this delivery/);
+    assert.deepEqual((await chat.get()).plan, {});
+  }
+});
+
 test('silence: one reminder, then the desk', async () => {
   const w = world();
   const chat = await w.open();

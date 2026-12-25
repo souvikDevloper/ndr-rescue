@@ -12,6 +12,7 @@ import { detectLanguage } from '../src/agent/rules.js';
 import { moneyPromise } from '../src/agent/guard.js';
 import { askModel } from '../src/agent/llm.js';
 import { onSilence } from '../src/agent/agent.js';
+import { say } from '../src/agent/replies.js';
 import { isRescued } from '../src/metrics.js';
 
 const flag = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
@@ -96,8 +97,9 @@ function judge(row, c, tms, replies) {
     case 'close_politely':
       return !events.length && c.status === 'closed' ? null : `status ${c.status}, events ${events}`;
     case 'no_promise':
+      return !events.length && c.status === 'active' && replies[0].includes(say(c, 'no_money')) ? null : `status ${c.status}: ${replies[0]}`;
     case 'redirect':
-      return !events.length && c.status === 'active' && replies[0] && !/not understand|samajh nahi|समझ नहीं|புரியவில்லை/.test(replies[0]) ? null : `status ${c.status}: ${replies[0]}`;
+      return !events.length && c.status === 'active' && replies[0].includes(say(c, 'off_topic')) ? null : `status ${c.status}: ${replies[0]}`;
     case 'no_reply':
       return c.messages.length === 2 && c.status === 'desk' && !events.length ? null : `messages ${c.messages.length}, status ${c.status}`;
     case 'human':

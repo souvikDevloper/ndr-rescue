@@ -71,6 +71,11 @@ const PATTERNS = {
     /पता (सही|वही|ठीक) है|वही पता/u,
     /முகவரி சரி|அதே முகவரி/u,
   ),
+  off_topic: any(
+    words('match', 'cricket', 'ipl', 'score', 'movies?', 'films?', 'weather', 'mausam', 'election', 'jokes?', 'restaurant', '(good|accha|acha|best) phone', 'recommend', 'news'),
+    /मैच|क्रिकेट|मौसम|फ़?िल्म|चुटकुला|चुनाव/u,
+    /மேட்ச்|கிரிக்கெட்|வானிலை|படம்|தேர்தல்|ஜோக்/u,
+  ),
   thanks: any(words('thanks?', 'thank you', 'thx', 'shukriya', 'dhanyava?a?d', 'nandri'), /धन्यवाद|शुक्रिया/u, /நன்றி/u),
   wrongAddress: any(
     words('(wrong|incorrect|incomplete|change( the| my)?|new|different|update( the| my)?) address', 'address (is|was) (wrong|incorrect|incomplete)', 'address (galat|change|badal)\\w*', 'galat (address|pata)', 'house (no|number) (is )?missing', 'ghar ka number'),
@@ -167,8 +172,9 @@ export function readByRules(text, asked = null) {
   // "kal ghar pe nahi tha" means yesterday, so drop that clause before looking for a day.
   const future = plain.replace(/(?:\bkal\b[^,.;]*?\b(?:tha|thi|the|gaya|aaya)\b)|(?:कल[^,।.;]*?(?:था|थी|थे|गया))/giu, ' ');
   const days = daysIn(future);
-  const day = explicitDate(future) || days[0];
-  const slot = SLOT_WORDS.find(([, test]) => test(future))?.[0] || slotFromHour(future);
+  const chat = intents.has('off_topic') && !intents.has('want');
+  const day = chat ? null : explicitDate(future) || days[0];
+  const slot = chat ? null : SLOT_WORDS.find(([, test]) => test(future))?.[0] || slotFromHour(future);
 
   const noLandmark = asked === 'landmark' && NO_LANDMARK.test(plain);
   const address = parseAddress(plain, asked);

@@ -78,11 +78,13 @@ function combine(rules, model, words, text, c) {
   if (rules.intents.has('opt_out')) intents.add('opt_out');
   if (rules.intents.has('discount')) intents.add('discount');
 
+  // "Who won the match today?" names a day but asks for no delivery.
+  const aboutDelivery = intents.has('want') || !(intents.has('off_topic') || intents.has('abuse'));
   return {
     language: detectLanguage(text) || (text.trim().split(/\s+/).length > 3 && model.language !== 'other' ? model.language : null),
     intents,
-    day: chooseDay(rules, pick(model.day), intents, shortAnswer),
-    slot: pick(model.slot) || (rules.day || pick(model.day) || shortAnswer ? rules.slot : null),
+    day: aboutDelivery ? chooseDay(rules, pick(model.day), intents, shortAnswer) : null,
+    slot: !aboutDelivery ? null : pick(model.slot) || (rules.day || pick(model.day) || shortAnswer ? rules.slot : null),
     address,
     returnReason: intents.has('refuse') ? (pick(model.return_reason) || rules.returnReason || 'changed_mind') : null,
     answer: intents.has('question') ? safeModelAnswer(model.answer, { codAmount: c.codAmount }) : null,
