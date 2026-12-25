@@ -206,8 +206,8 @@ export function createApp(service) {
     note(c, 'RELEASED', 'Back with the agent', user.name);
   }));
 
-  route('POST', '/api/ops/cases/:id/message', change((c, { body, user }) => {
-    if (c.status === 'opted_out') return 'This customer said STOP. Nobody may message them.';
+  route('POST', '/api/ops/cases/:id/message', change(async (c, { body, user }) => {
+    if (await service.stoppedElsewhere(c)) return 'This customer said STOP. Nobody may message them.';
     if (c.mode !== 'human' || c.agentName !== user.name) return 'Take over the conversation first';
     const text = String(body.text || '').trim().slice(0, 1000);
     if (!text) return 'Write a message first';

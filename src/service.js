@@ -1,4 +1,5 @@
 // Glue between the outside world and the agent: which TMS key, which case, which lock.
+import { askModel as bedrockModel } from './agent/llm.js';
 import { config } from './config.js';
 import { seal, unseal } from './crypto.js';
 import { newCase, note, tenantOf } from './case.js';
@@ -7,6 +8,10 @@ import { rateSlot } from './tms/rate.js';
 import { finish, onSilence, receive, send, start, suppressionKey, toDesk } from './agent/agent.js';
 import { MAX_SWEEPS, pendingWrites, send as sendWrite } from './agent/writes.js';
 import { say } from './agent/replies.js';
+import { quietFor } from './agent/dates.js';
+
+/** Real NDRs, not ones a person started from the demo page, the test hooks or the replay script. */
+const isPilot = (c) => ['feed', 'webhook'].includes(c.source);
 
 export const pilotTenant = () => (config.tmsApiKey ? tenantOf(config.tmsApiKey) : 'local');
 
@@ -26,7 +31,12 @@ export class Service {
   ctx(c, lane) {
     const apiKey = c.keySealed ? unseal(c.keySealed) : config.tmsApiKey;
     const { store, askModel, useModel, now } = this.deps;
-    return { store, tms: this.tms(apiKey, lane), askModel, useModel, now };
+    const capped = async (prompt) => {
+      const day = Math.floor(Date.now() / 86400_000);
+      if (!(await store.takeRate(`model#${day}`, config.llmCallsPerDay))) throw Object.assign(new Error('Daily model limit reached'), { name: 'DailyLimit' });
+      return (askModel || bedrockModel)(prompt);
+    };
+    return { store, tms: this.tms(apiKey, lane), askModel: capped, useModel, now };
   }
 
   /** Runs fn on a fresh copy of the case, alone, and saves the result even when fn fails. */
@@ -62,19 +72,28 @@ export class Service {
   startCase(id, lane) {
     return this.withCase(id, async (c, ctx) => {
       if (c.status !== 'queued') return false;
-      // STOP belongs to the person, not the parcel. The sandbox gives every test NDR the same
-      // phone number, so runs started by hand (eval, demo) use only the TMS opt-out flag.
-      if (['feed', 'webhook'].includes(c.source) && (await this.store.getValue(suppressionKey(c)))) {
-        note(c, 'NOT_CONTACTED', 'This customer said STOP on another parcel');
-        finish(c, 'opted_out');
-        return false;
-      }
-      return start(ctx, c);
+      return (await this.stoppedElsewhere(c)) ? false : start(ctx, c);
     }, lane);
   }
 
+  /**
+   * STOP belongs to the person, not the parcel, so it also ends their other chats. The sandbox
+   * gives every test NDR the same phone number, so cases started by hand (eval, demo, replay)
+   * use only the TMS opt-out flag.
+   */
+  async stoppedElsewhere(c) {
+    if (c.status === 'opted_out') return true;
+    if (!isPilot(c) || !(await this.store.getValue(suppressionKey(c)))) return false;
+    note(c, 'NOT_CONTACTED', 'This customer said STOP on another parcel');
+    finish(c, 'opted_out');
+    return true;
+  }
+
   message(id, text) {
-    return this.withCase(id, (c, ctx) => receive(ctx, c, text));
+    return this.withCase(id, async (c, ctx) => {
+      await this.stoppedElsewhere(c);
+      return receive(ctx, c, text);
+    });
   }
 
   /** Timer work for one case: pending TMS writes first, then the reminder or the hand-over. */
@@ -82,7 +101,10 @@ export class Service {
     return this.withCase(id, async (c, ctx) => {
       if (!c.dueAt || c.dueAt > Date.now()) return;
       if (pendingWrites(c).length) return this.sweepWrites(ctx, c);
-      onSilence(ctx, c);
+      if (await this.stoppedElsewhere(c)) return;
+      const wait = isPilot(c) && !c.reminded ? quietFor(this.deps.now ? this.deps.now() : Date.now()) : 0;
+      if (wait) c.dueAt = Date.now() + wait;
+      else onSilence(ctx, c);
     }, 'bulk');
   }
 

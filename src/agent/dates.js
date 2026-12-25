@@ -1,5 +1,7 @@
 // All date rules live here, in IST. The model only reports the words the customer used
 // ("day after tomorrow"); this file turns them into a date the TMS will accept.
+import { config } from '../config.js';
+
 const DAY = 86400_000;
 const IST = 5.5 * 3600_000;
 export const SLOTS = ['morning', 'afternoon', 'evening'];
@@ -10,6 +12,11 @@ const SAME_DAY_CUTOFF = { morning: 9, afternoon: 13, evening: 17 };
 
 const istMidnight = (now) => Math.floor((now + IST) / DAY) * DAY; // as a UTC timestamp of the IST calendar day
 export const istHour = (now) => Math.floor(((now + IST) % DAY) / 3600_000);
+/** Milliseconds until we may message again, 0 when we may do it now. No messages at night. */
+export function quietFor(now, from = config.quietFrom, to = config.quietTo) {
+  const hour = istHour(now);
+  return hour >= from || hour < to ? (to * 3600_000 - ((now + IST) % DAY) + DAY) % DAY : 0;
+}
 export const dateAt = (now, offset) => new Date(istMidnight(now) + offset * DAY).toISOString().slice(0, 10);
 export const offsetOf = (now, date) => Math.round((Date.parse(date) - istMidnight(now)) / DAY);
 const isSunday = (date) => new Date(date).getUTCDay() === 0;

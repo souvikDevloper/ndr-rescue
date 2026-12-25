@@ -19,6 +19,7 @@ export const config = {
 
   llm: env.LLM || 'off', // 'bedrock' or 'off' (rules only)
   llmModel: env.LLM_MODEL || 'global.amazon.nova-2-lite-v1:0',
+  llmCallsPerDay: num(env.LLM_CALLS_PER_DAY, 5000), // the demo is public, so spend is capped (about ₹500 a day)
   llmTimeoutMs: num(env.LLM_TIMEOUT_MS, 7000),
   // USD per 1K tokens for Nova 2 Lite in ap-south-1, from the AWS price list API on 25 Dec 2026.
   llmUsdPer1kIn: num(env.LLM_USD_PER_1K_IN, 0.00035),

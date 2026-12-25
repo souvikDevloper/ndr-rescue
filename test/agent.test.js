@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { quietFor } from '../src/agent/dates.js';
 import { world } from './helpers.js';
 import { onSilence } from '../src/agent/agent.js';
 
@@ -124,6 +125,33 @@ test('STOP holds for the same customer’s next parcel', async () => {
   const c = await next.get();
   assert.equal(c.status, 'opted_out');
   assert.equal(c.messages.length, 0);
+});
+
+test('STOP on one parcel also silences the same customer’s other open chat', async () => {
+  const w = world();
+  const first = await w.open({}, 'feed');
+  const second = await w.open({}, 'feed');
+  await first.say('stop');
+  await w.service.withCase(second.id, (c) => { c.dueAt = 1; });
+  await w.service.due(second.id);
+  assert.equal(await second.say('hello'), '');
+  const c = await second.get();
+  assert.equal(c.status, 'opted_out');
+  assert.equal(c.messages.filter((m) => m.from === 'agent').length, 1, 'only the opener, no reminder');
+});
+
+test('a reminder that falls due at night waits until 8 in the morning', async () => {
+  const night = Date.parse('2026-12-22T21:30:00+05:30');
+  assert.equal(quietFor(night), 10.5 * 3600_000);
+  assert.equal(quietFor(Date.parse('2026-12-23T07:59:00+05:30')), 60_000);
+  assert.equal(quietFor(Date.parse('2026-12-23T08:00:00+05:30')), 0);
+  const w = world({ now: night });
+  const chat = await w.open({}, 'feed');
+  await w.service.withCase(chat.id, (c) => { c.dueAt = 1; });
+  await w.service.due(chat.id);
+  const c = await chat.get();
+  assert.equal(c.messages.length, 1);
+  assert.ok(c.dueAt > Date.now() + 10 * 3600_000);
 });
 
 test('a customer opted out in the TMS gets no first message', async () => {

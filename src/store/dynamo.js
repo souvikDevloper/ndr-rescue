@@ -86,7 +86,7 @@ export class DynamoStore {
           UpdateExpression: 'ADD used :one SET #ttl = :ttl',
           ConditionExpression: 'attribute_not_exists(used) OR used < :limit',
           ExpressionAttributeNames: { '#ttl': 'ttl' },
-          ExpressionAttributeValues: { ':one': 1, ':limit': limit, ':ttl': seconds(Date.now()) + 7200 },
+          ExpressionAttributeValues: { ':one': 1, ':limit': limit, ':ttl': seconds(Date.now()) + 2 * 86400 },
         }),
       )
       .then(() => true, lostRace);

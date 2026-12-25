@@ -98,6 +98,7 @@ The TMS allows 30 calls a minute per key. [rate.js](src/tms/rate.js) counts call
 - The webhook is unsigned, so its body is only a hint. We take the AWB and read the NDR from the TMS with our own key. The URL also holds a secret.
 - Logs pass through a mask. Phone numbers are masked in the console, and viewing one is written to the timeline.
 - Console sessions are signed, HTTP-only cookies that last 12 hours. Login, chat and demo routes are rate limited.
+- The demo is public, so model calls are capped at 5,000 a day. After that the rules answer alone.
 - The model has no tools and no TMS access. The worst an injected instruction can do is fill in the form wrongly, and the customer still has to confirm.
 
 ## Trade-offs

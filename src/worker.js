@@ -1,7 +1,7 @@
 // Background work, once a minute: read the NDR feed, start new conversations, handle timers.
 import { config } from './config.js';
 import { caseId } from './case.js';
-import { istHour } from './agent/dates.js';
+import { quietFor } from './agent/dates.js';
 import { log } from './log.js';
 import { pilotTenant } from './service.js';
 
@@ -70,8 +70,7 @@ export async function pollFeed(service) {
  * from the last two hours is always contacted. OUTREACH_CAP limits only the older backlog.
  */
 export async function startQueued(service) {
-  const hour = istHour(Date.now());
-  if (hour >= config.quietFrom || hour < config.quietTo) return 0; // no messages at night
+  if (quietFor(Date.now())) return 0;
   const all = await service.store.listCases(pilotTenant());
   const queue = all.filter((c) => c.status === 'queued').sort((a, b) => (a.attemptedAt < b.attemptedAt ? 1 : -1));
   const isFresh = (c) => Date.now() - Date.parse(c.attemptedAt) < FRESH_MS;
