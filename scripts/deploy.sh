@@ -12,7 +12,7 @@ sam deploy --template-file template.yaml --stack-name ndr-rescue --region "$AWS_
   --capabilities CAPABILITY_IAM --resolve-s3 --no-confirm-changeset --no-fail-on-empty-changeset \
   --parameter-overrides \
     "TmsApiKey=$(value TMS_API_KEY)" "AppSecret=$(value APP_SECRET)" "WebhookSecret=$(value WEBHOOK_SECRET)" \
-    "OpsUsers=$(value OPS_USERS)" "PublicUrl=$(value PUBLIC_URL)" "OutreachCap=$(value OUTREACH_CAP)" \
+    "OpsUsers=$(value OPS_USERS)" "PublicUrl=$(value PUBLIC_URL | grep . || echo -)" "OutreachCap=$(value OUTREACH_CAP)" \
     "Build=$(git rev-parse --short HEAD 2>/dev/null || echo dev)"
 
 aws cloudformation describe-stacks --stack-name ndr-rescue --region "$AWS_REGION" --query 'Stacks[0].Outputs' --output table

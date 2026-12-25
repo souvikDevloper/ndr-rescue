@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDR Rescue: save failed deliveries on chat</title>
+<meta name="description" content="An agent that messages customers after a failed delivery, fixes the problem in their language, and writes the result to the TMS.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="/">NDR Rescue</a><span class="push"></span><a class="btn" href="/ops">Ops console</a></header>
+<main class="home">
+  <div class="home-top">
+    <div>
+      <h1>A failed delivery, fixed in one chat</h1>
+      <p class="lead">When a Dellivery courier cannot hand over a parcel, this agent messages the customer in English, Hinglish, Hindi or Tamil, agrees on a new slot, address or payment, and writes it to the transport system.</p>
+      <ul class="facts">
+        <li>Nothing is written until the customer confirms, and a lost TMS response never books the courier twice.</li>
+        <li>The model sees masked text only. You can read exactly what it saw beside the chat.</li>
+        <li>STOP ends all messages. The agent cannot offer discounts or refunds, and neither can the desk.</li>
+      </ul>
+    </div>
+    <form class="slip" id="start">
+      <h2>Play the customer</h2>
+      <p class="small muted">This creates a real NDR in our TMS sandbox and starts the conversation. No sign-in needed.</p>
+      <label class="field">Why the delivery failed
+        <select name="reason">
+          <option value="CUSTOMER_NOT_REACHABLE">Customer not reachable</option>
+          <option value="ADDRESS_ISSUE">Address issue</option>
+          <option value="COD_NOT_READY">Cash was not ready</option>
+          <option value="CUSTOMER_REFUSED">Refused or not ordered</option>
+          <option value="FUTURE_DELIVERY_REQUESTED">Asked for a later day</option>
+        </select>
+      </label>
+      <label class="field">Customer's language
+        <select name="language">
+          <option value="en">English</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+        </select>
+      </label>
+      <label class="field">First name <input name="name" value="Asha" maxlength="30" autocomplete="off"></label>
+      <button class="btn main" type="submit">Start the conversation</button>
+      <div id="start-error" class="notice" role="alert" hidden></div>
+    </form>
+  </div>
+  <section id="live" hidden>
+    <div class="chips" id="chips" aria-label="Messages to try"></div>
+    <div class="stage">
+      <div class="phone" id="phone"></div>
+      <div class="panel">
+        <div class="panel-head"><h2>What the agent did</h2><span id="facts" class="small muted"></span></div>
+        <p class="small"><button class="btn" id="skip" type="button">Skip the wait: customer stays silent</button></p>
+        <div id="timeline" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/home.js"></script>
+</body>
+</html>

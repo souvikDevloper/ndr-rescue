@@ -4,7 +4,7 @@ const num = (value, fallback) => (value === undefined || value === '' ? fallback
 
 export const config = {
   port: num(env.PORT, 3000),
-  publicUrl: env.PUBLIC_URL || '',
+  publicUrl: env.PUBLIC_URL === '-' ? '' : env.PUBLIC_URL || '', // '-' because SAM rejects empty parameters
   appSecret: env.APP_SECRET || 'local-dev-only-secret',
 
   tmsBaseUrl: (env.TMS_BASE_URL || 'https://d2fx6o52qv8n2b.cloudfront.net').replace(/\/$/, ''),

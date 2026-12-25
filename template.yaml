@@ -7,7 +7,7 @@ Parameters:
   AppSecret: { Type: String, NoEcho: true }
   WebhookSecret: { Type: String, NoEcho: true }
   OpsUsers: { Type: String, NoEcho: true }
-  PublicUrl: { Type: String, Default: '' }
+  PublicUrl: { Type: String, Default: '-' }
   Build: { Type: String, Default: dev }
   OutreachCap: { Type: Number, Default: 0 }
 

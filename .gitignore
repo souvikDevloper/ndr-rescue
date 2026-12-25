@@ -8,3 +8,4 @@ samconfig.toml
 eval/out/
 .DS_Store
 .build/
+.claude/
