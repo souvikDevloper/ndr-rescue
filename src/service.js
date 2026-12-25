@@ -50,7 +50,11 @@ export class Service {
   async open({ apiKey, ndr, source, startNow = true, lane }) {
     const tenant = tenantOf(apiKey);
     const c = newCase({ tenant, ndr, source, now: Date.now(), keySealed: source === 'eval' ? seal(apiKey) : undefined });
-    await this.store.createCase(c);
+    const created = await this.store.createCase(c);
+    if (!created && source === 'demo') {
+      // The TMS webhook can beat the demo page to the same NDR. Keep the case, mark it as demo.
+      await this.withCase(c.id, (existing) => { existing.source = 'demo'; });
+    }
     if (startNow) await this.startCase(c.id, lane);
     return c.id;
   }

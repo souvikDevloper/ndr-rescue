@@ -8,7 +8,8 @@ import { pilotTenant } from './service.js';
 const PER_PAGE = 50;
 const FULL_SWEEP_EVERY = 6 * 3600_000;
 const PAGES_PER_TICK = 8;
-const STARTS_PER_TICK = 5;
+const STARTS_PER_TICK = 10;
+const FRESH_MS = 2 * 3600_000;
 
 export async function tick(service) {
   return service.store.withLock('worker', async () => {
@@ -64,17 +65,20 @@ export async function pollFeed(service) {
   return { added, sweepPage: cursor.page, lastPage: cursor.lastPage };
 }
 
-/** Newest failures first: they are the ones we can still reach inside 30 minutes. */
+/**
+ * Newest failures first: they are the ones we can still reach inside 30 minutes. A failure
+ * from the last two hours is always contacted. OUTREACH_CAP limits only the older backlog.
+ */
 export async function startQueued(service) {
   const hour = istHour(Date.now());
   if (hour >= config.quietFrom || hour < config.quietTo) return 0; // no messages at night
   const all = await service.store.listCases(pilotTenant());
-  const startedByWorker = all.filter((c) => c.source === 'feed' && c.contactedAt).length;
-  const room = Math.min(STARTS_PER_TICK, config.outreachCap - startedByWorker);
-  if (room <= 0) return 0;
   const queue = all.filter((c) => c.status === 'queued').sort((a, b) => (a.attemptedAt < b.attemptedAt ? 1 : -1));
+  const isFresh = (c) => Date.now() - Date.parse(c.attemptedAt) < FRESH_MS;
+  const backlogRoom = Math.max(0, config.outreachCap - all.filter((c) => c.source === 'feed' && c.contactedAt).length);
+  const next = [...queue.filter(isFresh), ...queue.filter((c) => !isFresh(c)).slice(0, backlogRoom)].slice(0, STARTS_PER_TICK);
   let started = 0;
-  for (const { id } of queue.slice(0, room)) {
+  for (const { id } of next) {
     if (await service.startCase(id, 'bulk').catch((error) => log('start_failed', { id, error: error.message }))) started += 1;
   }
   return started;
